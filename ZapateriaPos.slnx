@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="Datos/Datos.csproj" Id="cfcf548f-4804-4eb2-b483-cb96077970da" />
+  <Project Path="Entidades/Entidades.csproj" Id="851ccd74-5ac5-45d4-bd6a-607e85fcd7c4" />
   <Project Path="UI/UI.csproj" />
 </Solution>

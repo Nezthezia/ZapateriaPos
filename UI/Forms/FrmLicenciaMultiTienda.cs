@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
+using Entidades;
 
 namespace UI
 {
@@ -12,14 +13,6 @@ namespace UI
         readonly private BarraEstadoInferior _barraEstadoInferior;
         private string _guidCuenta = Guid.NewGuid().ToString();
 
-        public enum EstadoPago
-        {
-            Activa,
-            Vencida,
-            Cancelada,
-            Inactiva
-        }
-
         public FrmLicenciaMultiTienda(BarraEstadoInferior barraEstadoInferior, object? servicioLicencia = null)
         {
             _servicioLicencia = servicioLicencia;
@@ -27,7 +20,7 @@ namespace UI
             InitializeComponent();
             txtGuidCuenta.Text = _guidCuenta;
             //Aqui leer si alguna vez estuvo activa la suscripción y si está vencida o cancelada, para mostrar el estado visual correspondiente
-            AplicarEstadoVisual(estadoPago: EstadoPago.Inactiva, fechaVencimiento: null);
+            AplicarEstadoVisual(estadoPago: EstadoPago.Inactivo, fechaVencimiento: null);
         }
 
         private void FrmLicenciaMultiTienda_Load(object? sender, EventArgs e)
@@ -36,7 +29,7 @@ namespace UI
             txtGuidCuenta.Text = _guidCuenta;
 
             //Aqui leer si alguna vez estuvo activa la suscripción y si está vencida o cancelada, para mostrar el estado visual correspondiente
-            AplicarEstadoVisual(estadoPago: EstadoPago.Inactiva, fechaVencimiento: null);
+            AplicarEstadoVisual(estadoPago: EstadoPago.Inactivo, fechaVencimiento: null);
         }
 
         private void BtnCopiarGuid_Click(object? sender, EventArgs e)
@@ -80,9 +73,9 @@ namespace UI
         {
             switch (estadoPago)
             {
-                case EstadoPago.Activa:
+                case EstadoPago.Activo:
                     lblTituloPlan.Text = "Plan actual: Multi-tienda (Activa)";
-                    lblEstadoActual.Text = "Estado suscripción: Activa";
+                    lblEstadoActual.Text = "Estado suscripción: Activo";
                     lblEstadoActual.ForeColor = Color.FromArgb(25, 135, 84);
                     lblVencimiento.Text = fechaVencimiento.HasValue
                         ? $"Vencimiento: {fechaVencimiento.Value:dd/MM/yyyy}"
@@ -90,9 +83,9 @@ namespace UI
                     lblDescripcionModo.Text = "Sincronización multi-sucursal habilitada (SQLite local primero + respaldo en la nube).";
                     break;
 
-                case EstadoPago.Vencida:
+                case EstadoPago.Vencido:
                     lblTituloPlan.Text = "Plan actual: Multi-tienda (Vencida)";
-                    lblEstadoActual.Text = "Estado suscripción: Vencida";
+                    lblEstadoActual.Text = "Estado suscripción: Vencido";
                     lblEstadoActual.ForeColor = Color.FromArgb(180, 110, 0);
                     lblVencimiento.Text = fechaVencimiento.HasValue
                         ? $"Venció el: {fechaVencimiento.Value:dd/MM/yyyy}"
@@ -100,16 +93,16 @@ namespace UI
                     lblDescripcionModo.Text = "Renueva en la web para reanudar la sincronización entre tiendas; local sigue operando.";
                     break;
 
-                case EstadoPago.Cancelada:
+                case EstadoPago.Cancelado:
                     lblTituloPlan.Text = "Plan actual: 1 Tienda (Gratis)";
-                    lblEstadoActual.Text = "Estado suscripción: Cancelada";
+                    lblEstadoActual.Text = "Estado suscripción: Cancelado";
                     lblEstadoActual.ForeColor = Color.FromArgb(45, 53, 68);
                     lblVencimiento.Text = "Vencimiento: No aplica";
                     lblDescripcionModo.Text = "Operando 100% en local con SQLite sin requerir internet ni pago mensual.";
                     break;
-                case EstadoPago.Inactiva:
+                case EstadoPago.Inactivo:
                     lblTituloPlan.Text = "Plan actual: 1 Tienda (Gratis)";
-                    lblEstadoActual.Text = "Estado suscripción: Inactiva";
+                    lblEstadoActual.Text = "Estado suscripción: Inactivo";
                     lblEstadoActual.ForeColor = Color.FromArgb(45, 53, 68);
                     lblVencimiento.Text = "Vencimiento: No aplica";
                     lblDescripcionModo.Text = "Operando 100% en local con SQLite sin requerir internet ni pago mensual.";

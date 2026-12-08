@@ -7,10 +7,10 @@ namespace Entidades
         public int Id { get; set; }
         public Guid MovimientoGuid { get; set; } = Guid.NewGuid();
         public int ZapatoId { get; set; }
-        public string TipoMovimiento { get; set; } = string.Empty; // Entrada, Salida, Ajuste, Traspaso
+        public TipoMovimiento TipoMovimiento { get; set; } = TipoMovimiento.Entrada;
         public int Cantidad { get; set; }
         public string Motivo { get; set; } = string.Empty;
         public DateTime FechaHora { get; set; } = DateTime.Now;
-        public int SyncEstado { get; set; }
+        public SyncEstado SyncEstado { get; set; } = SyncEstado.Pendiente;
     }
 }

@@ -14,7 +14,7 @@
         public decimal PrecioCompra { get; set; }
         public decimal PrecioVenta { get; set; }
         public int Stock { get; set; }
-        public int SyncEstado { get; set; }
+        public SyncEstado SyncEstado { get; set; } = SyncEstado.Pendiente;
 
         public decimal GananciaUnitaria => PrecioVenta - PrecioCompra;
     }

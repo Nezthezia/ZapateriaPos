@@ -15,6 +15,6 @@ namespace Entidades
         public decimal TotalVenta { get; set; }
         public decimal GananciaTotal { get; set; }
         public DateTime FechaHora { get; set; } = DateTime.Now;
-        public int SyncEstado { get; set; }
+        public SyncEstado SyncEstado { get; set; } = SyncEstado.Pendiente;
     }
 }

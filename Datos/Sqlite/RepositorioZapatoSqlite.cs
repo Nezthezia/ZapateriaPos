@@ -41,8 +41,8 @@ namespace Datos.Sqlite
                     TallaMx = reader.GetString(6),
                     TallaEu = reader.GetString(7),
                     TallaUe = reader.GetString(8),
-                    PrecioCompra = decimal.Parse(reader.GetString(9), CultureInfo.InvariantCulture),
-                    PrecioVenta = decimal.Parse(reader.GetString(10), CultureInfo.InvariantCulture),
+                    PrecioCompra = reader.GetDecimal(9),
+                    PrecioVenta = reader.GetDecimal(10),
                     Stock = reader.GetInt32(11),
                     SyncEstado = (SyncEstado)reader.GetInt32(12)
                 });
@@ -77,8 +77,8 @@ namespace Datos.Sqlite
                     TallaMx = reader.GetString(6),
                     TallaEu = reader.GetString(7),
                     TallaUe = reader.GetString(8),
-                    PrecioCompra = decimal.Parse(reader.GetString(9), CultureInfo.InvariantCulture),
-                    PrecioVenta = decimal.Parse(reader.GetString(10), CultureInfo.InvariantCulture),
+                    PrecioCompra = reader.GetDecimal(9),
+                    PrecioVenta = reader.GetDecimal(10),
                     Stock = reader.GetInt32(11),
                     SyncEstado = (SyncEstado)reader.GetInt32(12)
                 });
@@ -111,8 +111,8 @@ namespace Datos.Sqlite
                     TallaMx = reader.GetString(6),
                     TallaEu = reader.GetString(7),
                     TallaUe = reader.GetString(8),
-                    PrecioCompra = decimal.Parse(reader.GetString(9), CultureInfo.InvariantCulture),
-                    PrecioVenta = decimal.Parse(reader.GetString(10), CultureInfo.InvariantCulture),
+                    PrecioCompra = reader.GetDecimal(9),
+                    PrecioVenta = reader.GetDecimal(10),
                     Stock = reader.GetInt32(11),
                     SyncEstado = (SyncEstado)reader.GetInt32(12)
                 });
@@ -144,8 +144,8 @@ namespace Datos.Sqlite
                     TallaMx = reader.GetString(6),
                     TallaEu = reader.GetString(7),
                     TallaUe = reader.GetString(8),
-                    PrecioCompra = decimal.Parse(reader.GetString(9), CultureInfo.InvariantCulture),
-                    PrecioVenta = decimal.Parse(reader.GetString(10), CultureInfo.InvariantCulture),
+                    PrecioCompra = reader.GetDecimal(9),
+                    PrecioVenta = reader.GetDecimal(10),
                     Stock = reader.GetInt32(11),
                     SyncEstado = (SyncEstado)reader.GetInt32(12)
                 };
@@ -265,8 +265,8 @@ namespace Datos.Sqlite
                     TallaMx = reader.GetString(6),
                     TallaEu = reader.GetString(7),
                     TallaUe = reader.GetString(8),
-                    PrecioCompra = decimal.Parse(reader.GetString(9), CultureInfo.InvariantCulture),
-                    PrecioVenta = decimal.Parse(reader.GetString(10), CultureInfo.InvariantCulture),
+                    PrecioCompra = reader.GetDecimal(9),
+                    PrecioVenta = reader.GetDecimal(10),
                     Stock = reader.GetInt32(11),
                     SyncEstado = (SyncEstado)reader.GetInt32(12)
                 });
@@ -318,8 +318,8 @@ namespace Datos.Sqlite
                     TallaMx = reader.GetString(6),
                     TallaEu = reader.GetString(7),
                     TallaUe = reader.GetString(8),
-                    PrecioCompra = decimal.Parse(reader.GetString(9), CultureInfo.InvariantCulture),
-                    PrecioVenta = decimal.Parse(reader.GetString(10), CultureInfo.InvariantCulture),
+                    PrecioCompra = reader.GetDecimal(9),
+                    PrecioVenta = reader.GetDecimal(10),
                     Stock = reader.GetInt32(11),
                     SyncEstado = (SyncEstado)reader.GetInt32(12)
                 });

@@ -102,7 +102,7 @@ namespace Datos.Sqlite
             cmd.ExecuteNonQuery();
         }
 
-        public List<Venta> ObtenerVentasMes(DateTime InicioMes, DateTime FinMes)
+        public List<Venta> ObtenerVentasPorRango(DateTime InicioMes, DateTime FinMes)
         {
             var ventas = new List<Venta>();
             using var conn = _conexion.CrearConexionAbierta();
@@ -138,5 +138,62 @@ namespace Datos.Sqlite
             return ventas;
         }
 
+        public List<Venta> ObtenerVentasPendientesSync()
+        {
+            var ventas = new List<Venta>();
+            using var conn = _conexion.CrearConexionAbierta();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"
+                SELECT Id, VentaGuid, ZapatoId, CodigoReferencia, TallaVendida,
+                       CantidadPares, PrecioCompraUnitario, PrecioVentaUnitario,
+                       TotalVenta, GananciaTotal, FechaHora, SyncEstado
+                FROM Ventas
+                WHERE SyncEstado = @Pendiente
+                ORDER BY FechaHora ASC";
+            cmd.Parameters.AddWithValue("@Pendiente", (int)SyncEstado.Pendiente);
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                ventas.Add(MapearVenta(reader));
+            }
+
+            return ventas;
+        }
+
+        public Venta? ObtenerVentaPorGuid(Guid ventaGuid)
+        {
+            using var conn = _conexion.CrearConexionAbierta();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"
+                SELECT Id, VentaGuid, ZapatoId, CodigoReferencia, TallaVendida,
+                       CantidadPares, PrecioCompraUnitario, PrecioVentaUnitario,
+                       TotalVenta, GananciaTotal, FechaHora, SyncEstado
+                FROM Ventas
+                WHERE VentaGuid = @Guid";
+            cmd.Parameters.AddWithValue("@Guid", ventaGuid.ToString());
+
+            using var reader = cmd.ExecuteReader();
+            return reader.Read() ? MapearVenta(reader) : null;
+        }
+
+        private static Venta MapearVenta(Microsoft.Data.Sqlite.SqliteDataReader reader)
+        {
+            return new Venta
+            {
+                Id = reader.GetInt32(0),
+                VentaGuid = Guid.Parse(reader.GetString(1)),
+                ZapatoId = reader.GetInt32(2),
+                CodigoReferencia = reader.GetString(3),
+                TallaVendida = reader.GetString(4),
+                CantidadPares = reader.GetInt32(5),
+                PrecioCompraUnitario = reader.GetDecimal(6),
+                PrecioVentaUnitario = reader.GetDecimal(7),
+                TotalVenta = reader.GetDecimal(8),
+                GananciaTotal = reader.GetDecimal(9),
+                FechaHora = DateTime.Parse(reader.GetString(10), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind),
+                SyncEstado = (SyncEstado)reader.GetInt32(11)
+            };
+        }
     }
 }

@@ -1,23 +1,34 @@
 ﻿using System;
 using System.Windows.Forms;
+using Modulos.Inventario;
+using Modulos.Catalogo;
+using Entidades;
 
 namespace UI
 {
     public partial class FrmInventario : Form
     {
         // Aquí luego inyectarás tu servicio de catálogo/inventario (ej. ServicioCatalogo / ServicioInventario)
-        private readonly object? _servicioInventario;
+        private readonly  ServicioInventario _servicioInventario;
+        private readonly ServicioCatalogo _servicioCatalogo;
 
-        public FrmInventario(object? servicioInventario = null)
+        public FrmInventario(ServicioInventario servicioInventario, ServicioCatalogo servicioCatalogo)
         {
             _servicioInventario = servicioInventario;
+            _servicioCatalogo = servicioCatalogo;
             InitializeComponent();
         }
 
         private void FrmInventario_Load(object? sender, EventArgs e)
         {
             LimpiarCampos();
-            // Pendiente: cargar lista de zapatos desde el servicio/repositorio
+            CargarInventario();
+        }
+
+        private void CargarInventario()
+        {
+            gridInventario.DataSource = null;
+            gridInventario.DataSource = _servicioCatalogo.ObtenerZapatos();
         }
 
         private void BtnGuardar_Click(object? sender, EventArgs e)
@@ -29,6 +40,22 @@ namespace UI
                 return;
             }
 
+            _servicioCatalogo.RegistrarZapato(new Zapato
+            {
+                CodigoMarca = txtCodigoMarca.Text,
+                CodigoBarras = txtCodigoBarras.Text,
+                Marca = txtMarca.Text,
+                Color = txtColor.Text,
+                TallaMx = txtTallaMx.Text,
+                TallaEu = txtTallaEu.Text,
+                TallaUe = txtTallaUe.Text,
+                PrecioCompra = decimal.Parse(txtPrecioCompra.Text),
+                PrecioVenta = decimal.Parse(txtPrecioVenta.Text),
+                Stock = (int)nudStock.Value
+            });
+            
+            CargarInventario();
+
             // Pendiente: construir entidad Zapato (MX/EU/UE, precios, stock) y guardar con el servicio
             MessageBox.Show("Formulario listo para conectar con el servicio de inventario.", "Inventario",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -37,13 +64,58 @@ namespace UI
         private void BtnLimpiar_Click(object? sender, EventArgs e)
         {
             LimpiarCampos();
+            CargarInventario();
         }
 
-        private void TxtBuscar_TextChanged(object? sender, EventArgs e)
+        private void BtnBuscar_Click(object? sender, EventArgs e)
         {
-            string filtro = txtBuscar.Text.Trim();
-            // Pendiente: filtrar gridInventario por código, marca, color o talla
-            _ = filtro;
+            string codigoBarras = txtCodigoBarras.Text.Trim();
+            string codigoMarca = txtCodigoMarca.Text.Trim();
+            string marca = txtMarca.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(codigoBarras) &&
+                string.IsNullOrWhiteSpace(codigoMarca) &&
+                string.IsNullOrWhiteSpace(marca))
+            {
+                CargarInventario();
+                return;
+            }
+
+            List<Zapato> resultados = new();
+
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(codigoBarras))
+                {
+                    Zapato? zapato = _servicioCatalogo.ObtenerZapatosPorCodigoBarras(codigoBarras);
+                    if (zapato != null)
+                    {
+                        resultados.Add(zapato);
+                    }
+                }
+                else if (!string.IsNullOrWhiteSpace(codigoMarca))
+                {
+                    resultados = _servicioCatalogo.ObtenerZapatosPorCodigoMarca(codigoMarca);
+                }
+                else if (!string.IsNullOrWhiteSpace(marca))
+                {
+                    resultados = _servicioCatalogo.ObtenerZapatosPorMarca(marca);
+                }
+
+                if (resultados.Count == 0)
+                {
+                    MessageBox.Show("No se encontraron resultados con el criterio ingresado.", "Búsqueda",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+
+                gridInventario.DataSource = null;
+                gridInventario.DataSource = resultados;
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(ex.Message, "Validación de búsqueda",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void GridInventario_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)

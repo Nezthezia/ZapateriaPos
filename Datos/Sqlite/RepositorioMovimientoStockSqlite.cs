@@ -8,14 +8,11 @@ namespace Datos.Sqlite
     public class RepositorioMovimientoStockSqlite
     {
         private readonly ConexionSqlite _conexion;
-        private readonly RepositorioZapatoSqlite _repositorioZapato;
 
         public RepositorioMovimientoStockSqlite(
-            ConexionSqlite conexion,
-            RepositorioZapatoSqlite repositorioZapato)
+            ConexionSqlite conexion)
         {
             _conexion = conexion;
-            _repositorioZapato = repositorioZapato;
         }
 
         public void RegistrarMovimientoYActualizarStock(MovimientoStock movimiento, int nuevoStock)

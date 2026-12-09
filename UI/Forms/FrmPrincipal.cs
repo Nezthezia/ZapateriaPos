@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
+using Modulos.Storage;
 
 namespace UI
 {
@@ -13,14 +14,15 @@ namespace UI
         readonly private FrmReportesExcel frmReportesExcel;
         readonly private FrmLicenciaMultiTienda frmLicenciaMultiTienda;
         readonly private BarraEstadoInferior barraEstadoInferior;
+        readonly private LocalCacheService localCacheService;
 
 
-        private string _guidActual = Guid.NewGuid().ToString();//modificar adelante para guardarlo
+        private string _guidActual;//modificar adelante para guardarlo
 
         public FrmPrincipal(FrmVentas frmVentas, FrmInventario frmInventario,
             FrmMovimientosStock frmMovimientosStock, FrmReportesExcel frmReportesExcel,
             FrmLicenciaMultiTienda frmLicenciaMultiTienda,
-            BarraEstadoInferior barraEstadoInferior)
+            BarraEstadoInferior barraEstadoInferior, LocalCacheService localCacheService)
         {
             InitializeComponent();
             EnlazarEventosNavegacion();
@@ -31,7 +33,9 @@ namespace UI
             this.frmLicenciaMultiTienda = frmLicenciaMultiTienda;
             this.barraEstadoInferior = barraEstadoInferior;
             this.barraEstadoInferior.Dock = DockStyle.Bottom;
+            this.localCacheService = localCacheService;
             this.Controls.Add(this.barraEstadoInferior);
+            _guidActual = localCacheService.GetId();
         }
 
         private void FrmPrincipal_Load(object? sender, EventArgs e)
@@ -106,7 +110,7 @@ namespace UI
         }
 
         // Vista temporal de prueba para verificar que renderiza bien dentro de pnlContenido
-        private static Form CrearVistaMarcador(string descripcion)
+        /*private static Form CrearVistaMarcador(string descripcion)
         {
             var form = new Form();
             var lbl = new Label
@@ -118,6 +122,6 @@ namespace UI
             };
             form.Controls.Add(lbl);
             return form;
-        }
+        }*/
     }
 }

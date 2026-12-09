@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 using Entidades;
+using Modulos.SuscripcionSync;
+using Modulos.Storage;
 
 namespace UI
 {
@@ -11,12 +13,16 @@ namespace UI
         // Aquí luego inyectarás ServicioLicencia
         private readonly object? _servicioLicencia;
         readonly private BarraEstadoInferior _barraEstadoInferior;
-        private string _guidCuenta = Guid.NewGuid().ToString();
+        readonly private LocalCacheService _localCacheService;
+        readonly private string _guidCuenta;
 
-        public FrmLicenciaMultiTienda(BarraEstadoInferior barraEstadoInferior, object? servicioLicencia = null)
+        public FrmLicenciaMultiTienda(LocalCacheService localCacheService, BarraEstadoInferior barraEstadoInferior,
+            object? servicioLicencia = null)
         {
             _servicioLicencia = servicioLicencia;
             _barraEstadoInferior = barraEstadoInferior;
+            _localCacheService = localCacheService;
+            _guidCuenta = localCacheService.GetId();
             InitializeComponent();
             txtGuidCuenta.Text = _guidCuenta;
             //Aqui leer si alguna vez estuvo activa la suscripción y si está vencida o cancelada, para mostrar el estado visual correspondiente

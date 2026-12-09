@@ -1,13 +1,16 @@
 ﻿using System;
 using System.Windows.Forms;
+using Modulos.Ventas;
 
 namespace UI
 {
     public partial class FrmVentas : Form
     {
-        public FrmVentas()
+        private readonly ServicioVentas _servicioVentas;
+        public FrmVentas(ServicioVentas servicioVentas)
         {
             InitializeComponent();
+            _servicioVentas = servicioVentas;
         }
 
         private void FrmVentas_Load(object? sender, EventArgs e)
@@ -25,7 +28,6 @@ namespace UI
                 string criterio = txtBuscar.Text.Trim();
                 if (string.IsNullOrWhiteSpace(criterio))
                     return;
-
                 // Pendiente: consultar calzado con ServicioCatalogo / Zapato
                 txtBuscar.Clear();
             }

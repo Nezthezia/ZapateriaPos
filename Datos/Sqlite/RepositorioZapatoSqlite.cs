@@ -15,6 +15,18 @@ namespace Datos.Sqlite
             _conexion = conexion;
         }
 
+        public void BorrarZapatoPorId(int zapatoId)
+        {
+            using var conn = _conexion.CrearConexionAbierta();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "DELETE FROM Zapatos WHERE Id = @ZapatoId";
+            cmd.Parameters.AddWithValue("@ZapatoId", zapatoId);
+            int filasAfectadas = cmd.ExecuteNonQuery();
+            if (filasAfectadas == 0)
+            {
+                throw new InvalidOperationException($"No se pudo borrar el zapato con Id {zapatoId} porque no existe.");
+            }
+        }
 
         public List<Zapato> ObtenerZapatos()
         {

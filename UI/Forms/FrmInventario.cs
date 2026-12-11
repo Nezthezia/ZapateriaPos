@@ -11,6 +11,9 @@ namespace UI
         // Aquí luego inyectarás tu servicio de catálogo/inventario (ej. ServicioCatalogo / ServicioInventario)
         private readonly  ServicioInventario _servicioInventario;
         private readonly ServicioCatalogo _servicioCatalogo;
+        private const string CodigoBarrasColumnIndex = "CodigoBarras"; // Índice de la columna de código de barras en el DataGridView
+        bool isEditing = false; // Variable para controlar el modo de edición
+        int idZapatoEnEdicion = -1; // Variable para almacenar el ID del calzado en edición
 
         public FrmInventario(ServicioInventario servicioInventario, ServicioCatalogo servicioCatalogo)
         {
@@ -31,34 +34,99 @@ namespace UI
             gridInventario.DataSource = _servicioCatalogo.ObtenerZapatos();
         }
 
-        private void BtnGuardar_Click(object? sender, EventArgs e)
+        private void BtnBorrar_Click(object? sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtCodigoMarca.Text) || string.IsNullOrWhiteSpace(txtMarca.Text))
+            if (gridInventario.SelectedRows.Count == 0)
             {
-                MessageBox.Show("Captura al menos el código de marca y la marca.", "Validación",
+                MessageBox.Show("Por favor, selecciona un calzado para borrar.", "Advertencia",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
-            _servicioCatalogo.RegistrarZapato(new Zapato
+            var selectedRow = gridInventario.SelectedRows[0];
+            string codigoBarras = selectedRow.Cells[CodigoBarrasColumnIndex].Value.ToString();
+            Zapato? zapato = _servicioCatalogo.ObtenerZapatosPorCodigoBarras(codigoBarras);
+            if (zapato == null)
             {
-                CodigoMarca = txtCodigoMarca.Text,
-                CodigoBarras = txtCodigoBarras.Text,
-                Marca = txtMarca.Text,
-                Color = txtColor.Text,
-                TallaMx = txtTallaMx.Text,
-                TallaEu = txtTallaEu.Text,
-                TallaUe = txtTallaUe.Text,
-                PrecioCompra = decimal.Parse(txtPrecioCompra.Text),
-                PrecioVenta = decimal.Parse(txtPrecioVenta.Text),
-                Stock = (int)nudStock.Value
-            });
-            
-            CargarInventario();
+                MessageBox.Show("No se encontró el calzado seleccionado.", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            var confirmResult = MessageBox.Show($"¿Estás seguro de que deseas borrar el calzado con código de barras: {zapato.CodigoBarras}?",
+                                     "Confirmar Borrado",
+                                     MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirmResult == DialogResult.Yes)
+            {
+                try
+                {
+                    _servicioInventario.BorrarZapato(zapato.Id);
+                    MessageBox.Show("Calzado borrado correctamente.", "Éxito",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    CargarInventario();
+                }
+                catch (ArgumentException ex)
+                {
+                    MessageBox.Show(ex.Message, "Error al borrar",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+        private void BtnGuardar_Click(object? sender, EventArgs e)
+        {
+            try
+            {
 
-            // Pendiente: construir entidad Zapato (MX/EU/UE, precios, stock) y guardar con el servicio
-            MessageBox.Show("Formulario listo para conectar con el servicio de inventario.", "Inventario",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (isEditing)
+                {
+                    _servicioCatalogo.ActualizarZapato(new Zapato
+                    {
+                        Id = idZapatoEnEdicion,
+                        CodigoMarca = txtCodigoMarca.Text,
+                        CodigoBarras = txtCodigoBarras.Text,
+                        Marca = txtMarca.Text,
+                        Color = txtColor.Text,
+                        TallaMx = txtTallaMx.Text,
+                        TallaEu = txtTallaEu.Text,
+                        TallaUe = txtTallaUe.Text,
+                        PrecioCompra = decimal.Parse(txtPrecioCompra.Text),
+                        PrecioVenta = decimal.Parse(txtPrecioVenta.Text),
+                        Stock = (int)nudStock.Value
+                    });
+                    btnBuscar.Show();
+                    btnLimpiar.Show();
+                    isEditing = false; // Desactivar el modo de edición después de guardar
+                    idZapatoEnEdicion = -1; // Reiniciar el ID del calzado en edición
+                    LimpiarCampos();
+                }
+                else
+                {
+                    _servicioCatalogo.RegistrarZapato(new Zapato
+                    {
+                        CodigoMarca = txtCodigoMarca.Text,
+                        CodigoBarras = txtCodigoBarras.Text,
+                        Marca = txtMarca.Text,
+                        Color = txtColor.Text,
+                        TallaMx = txtTallaMx.Text,
+                        TallaEu = txtTallaEu.Text,
+                        TallaUe = txtTallaUe.Text,
+                        PrecioCompra = decimal.Parse(txtPrecioCompra.Text),
+                        PrecioVenta = decimal.Parse(txtPrecioVenta.Text),
+                        Stock = (int)nudStock.Value
+                    });
+                }
+
+                MessageBox.Show("Zapato guardado correctamente.", "Éxito",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(ex.Message, "Error al guardar",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            CargarInventario();
+            LimpiarCampos();
         }
 
         private void BtnLimpiar_Click(object? sender, EventArgs e)
@@ -120,10 +188,40 @@ namespace UI
 
         private void GridInventario_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0)
+            if (e.ColumnIndex < 0 || isEditing)
                 return;
 
-            // Pendiente: cargar el calzado seleccionado en los campos para editarlo
+            //Obtener por codigo barras
+            string codigoBarras = gridInventario.Rows[e.RowIndex].Cells[CodigoBarrasColumnIndex].Value.ToString();
+            Zapato? zapato = _servicioCatalogo.ObtenerZapatosPorCodigoBarras(codigoBarras);
+            if(zapato == null)
+            {
+                MessageBox.Show("No se encontró el calzado seleccionado.", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            isEditing = true; // Activar el modo de edición
+            idZapatoEnEdicion = zapato.Id; // Guardar el ID del calzado en edición
+
+            txtCodigoMarca.Text = zapato.CodigoMarca;
+            txtCodigoBarras.Text = zapato.CodigoBarras;
+            txtMarca.Text = zapato.Marca;
+            txtColor.Text = zapato.Color;
+            txtTallaMx.Text = zapato.TallaMx;
+            txtTallaEu.Text = zapato.TallaEu;
+            txtTallaUe.Text = zapato.TallaUe;
+            txtPrecioCompra.Text = zapato.PrecioCompra.ToString();
+            txtPrecioVenta.Text = zapato.PrecioVenta.ToString();
+            nudStock.Value = zapato.Stock;
+            nudStock.Value = zapato.Stock;
+            txtCodigoMarca.Focus();
+
+            MessageBox.Show($"Modo edicion para zapato con código de barras: {zapato.CodigoBarras}", "Edición",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            btnBuscar.Hide();
+            btnLimpiar.Hide();
         }
 
         private void LimpiarCampos()

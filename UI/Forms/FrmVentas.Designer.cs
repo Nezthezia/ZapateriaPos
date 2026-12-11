@@ -1,11 +1,23 @@
-﻿namespace UI
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace UI
 {
     partial class FrmVentas
     {
         private System.ComponentModel.IContainer components = null;
 
-        private TextBox txtBuscar;
+        private Panel pnlSuperior;
+        private TextBox txtCodigoBarras;
+        private TextBox txtCodigoMarca;
+        private TextBox txtMarca;
+        private Button btnBuscar;
+        private Button btnAlternarVista;
+        private Label lblSeleccionado;
+
         private DataGridView gridCarrito;
+
         private Panel pnlInferior;
         private Label lblResumen;
         private Button btnCobrar;
@@ -21,70 +33,174 @@
 
         private void InitializeComponent()
         {
-            this.txtBuscar = new TextBox();
-            this.gridCarrito = new DataGridView();
-            this.pnlInferior = new Panel();
-            this.lblResumen = new Label();
-            this.btnCobrar = new Button();
+            pnlSuperior = new Panel();
+            txtCodigoBarras = new TextBox();
+            txtCodigoMarca = new TextBox();
+            txtMarca = new TextBox();
+            btnBuscar = new Button();
+            btnAlternarVista = new Button();
+            lblSeleccionado = new Label();
 
-            ((System.ComponentModel.ISupportInitialize)(this.gridCarrito)).BeginInit();
-            this.pnlInferior.SuspendLayout();
-            this.SuspendLayout();
+            gridCarrito = new DataGridView();
 
-            // txtBuscar
-            this.txtBuscar.Dock = DockStyle.Top;
-            this.txtBuscar.Font = new System.Drawing.Font("Segoe UI", 11F);
-            this.txtBuscar.PlaceholderText = "Escanear código de barras o buscar por código, marca, color o talla (MX/EU/UE)...";
+            pnlInferior = new Panel();
+            lblResumen = new Label();
+            btnCobrar = new Button();
 
+            pnlSuperior.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)gridCarrito).BeginInit();
+            pnlInferior.SuspendLayout();
+            SuspendLayout();
+
+            // 
+            // pnlSuperior
+            // 
+            pnlSuperior.BackColor = Color.FromArgb(235, 238, 242);
+            pnlSuperior.Controls.Add(txtCodigoBarras);
+            pnlSuperior.Controls.Add(txtCodigoMarca);
+            pnlSuperior.Controls.Add(txtMarca);
+            pnlSuperior.Controls.Add(btnBuscar);
+            pnlSuperior.Controls.Add(btnAlternarVista);
+            pnlSuperior.Controls.Add(lblSeleccionado);
+            pnlSuperior.Dock = DockStyle.Top;
+            pnlSuperior.Height = 82;
+            pnlSuperior.Padding = new Padding(12, 10, 12, 8);
+            pnlSuperior.Name = "pnlSuperior";
+
+            // 
+            // txtCodigoBarras
+            // 
+            txtCodigoBarras.Font = new Font("Segoe UI", 10F);
+            txtCodigoBarras.Location = new Point(12, 10);
+            txtCodigoBarras.Name = "txtCodigoBarras";
+            txtCodigoBarras.PlaceholderText = "Código de barras...";
+            txtCodigoBarras.Size = new Size(210, 27);
+            txtCodigoBarras.TabIndex = 0;
+
+            // 
+            // txtCodigoMarca
+            // 
+            txtCodigoMarca.Font = new Font("Segoe UI", 10F);
+            txtCodigoMarca.Location = new Point(230, 10);
+            txtCodigoMarca.Name = "txtCodigoMarca";
+            txtCodigoMarca.PlaceholderText = "Código de marca...";
+            txtCodigoMarca.Size = new Size(190, 27);
+            txtCodigoMarca.TabIndex = 1;
+
+            // 
+            // txtMarca
+            // 
+            txtMarca.Font = new Font("Segoe UI", 10F);
+            txtMarca.Location = new Point(428, 10);
+            txtMarca.Name = "txtMarca";
+            txtMarca.PlaceholderText = "Marca...";
+            txtMarca.Size = new Size(210, 27);
+            txtMarca.TabIndex = 2;
+
+            // 
+            // btnBuscar
+            // 
+            btnBuscar.BackColor = Color.FromArgb(0, 122, 204);
+            btnBuscar.FlatStyle = FlatStyle.Flat;
+            btnBuscar.ForeColor = Color.White;
+            btnBuscar.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnBuscar.Location = new Point(646, 10);
+            btnBuscar.Name = "btnBuscar";
+            btnBuscar.Size = new Size(115, 27);
+            btnBuscar.TabIndex = 3;
+            btnBuscar.Text = "Buscar";
+            btnBuscar.UseVisualStyleBackColor = false;
+            btnBuscar.Click += BtnBuscar_Click;
+
+            // 
+            // btnAlternarVista
+            // 
+            btnAlternarVista.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnAlternarVista.Location = new Point(770, 10);
+            btnAlternarVista.Name = "btnAlternarVista";
+            btnAlternarVista.Size = new Size(175, 27);
+            btnAlternarVista.TabIndex = 4;
+            btnAlternarVista.Text = "Ver ventas del día";
+            btnAlternarVista.UseVisualStyleBackColor = true;
+            btnAlternarVista.Click += BtnAlternarVista_Click;
+
+            // 
+            // lblSeleccionado
+            // 
+            lblSeleccionado.AutoSize = true;
+            lblSeleccionado.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lblSeleccionado.ForeColor = Color.FromArgb(35, 45, 60);
+            lblSeleccionado.Location = new Point(12, 47);
+            lblSeleccionado.Name = "lblSeleccionado";
+            lblSeleccionado.Text = "Seleccionado: Ninguno";
+
+            // 
             // gridCarrito
-            this.gridCarrito.AllowUserToAddRows = false;
-            this.gridCarrito.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            this.gridCarrito.Dock = DockStyle.Fill;
-            this.gridCarrito.ReadOnly = true;
+            // 
+            gridCarrito.AllowUserToAddRows = false;
+            gridCarrito.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            gridCarrito.ColumnHeadersHeight = 34;
+            gridCarrito.Dock = DockStyle.Fill;
+            gridCarrito.Name = "gridCarrito";
+            gridCarrito.ReadOnly = true;
+            gridCarrito.RowHeadersWidth = 62;
+            gridCarrito.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            gridCarrito.TabIndex = 1;
 
+            // 
             // pnlInferior
-            this.pnlInferior.BackColor = System.Drawing.Color.FromArgb(235, 238, 242);
-            this.pnlInferior.Dock = DockStyle.Bottom;
-            this.pnlInferior.Height = 56;
-            this.pnlInferior.Padding = new Padding(10);
+            // 
+            pnlInferior.BackColor = Color.FromArgb(235, 238, 242);
+            pnlInferior.Controls.Add(lblResumen);
+            pnlInferior.Controls.Add(btnCobrar);
+            pnlInferior.Dock = DockStyle.Bottom;
+            pnlInferior.Height = 86;
+            pnlInferior.Padding = new Padding(14, 16, 14, 16);
+            pnlInferior.Name = "pnlInferior";
 
+            // 
             // lblResumen
-            this.lblResumen.AutoSize = true;
-            this.lblResumen.Dock = DockStyle.Left;
-            this.lblResumen.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            this.lblResumen.Text = "Pares: 0  |  Total: $0.00  |  Ganancia: $0.00";
+            // 
+            lblResumen.AutoSize = true;
+            lblResumen.Dock = DockStyle.Left;
+            lblResumen.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblResumen.Name = "lblResumen";
+            lblResumen.Text = "Pares: 0  |  Total: $0.00  |  Ganancia: $0.00";
 
+            // 
             // btnCobrar
-            this.btnCobrar.Dock = DockStyle.Right;
-            this.btnCobrar.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.btnCobrar.Size = new System.Drawing.Size(150, 36);
-            this.btnCobrar.Text = "Registrar venta";
-            this.btnCobrar.UseVisualStyleBackColor = true;
+            // 
+            btnCobrar.BackColor = Color.FromArgb(24, 128, 56);
+            btnCobrar.FlatStyle = FlatStyle.Flat;
+            btnCobrar.ForeColor = Color.White;
+            btnCobrar.Dock = DockStyle.Right;
+            btnCobrar.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnCobrar.Name = "btnCobrar";
+            btnCobrar.Size = new Size(200, 52);
+            btnCobrar.Text = "Registrar venta";
+            btnCobrar.UseVisualStyleBackColor = false;
+            btnCobrar.Click += BtnCobrar_Click;
 
-            this.pnlInferior.Controls.Add(this.lblResumen);
-            this.pnlInferior.Controls.Add(this.btnCobrar);
-
+            // 
             // FrmVentas
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            this.AutoScaleMode = AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(245, 246, 248);
-            this.ClientSize = new System.Drawing.Size(800, 500);
-            this.Name = "FrmVentas";
-            this.Text = "Ventas";
+            // 
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.FromArgb(245, 246, 248);
+            ClientSize = new Size(1050, 680);
+            Controls.Add(gridCarrito);
+            Controls.Add(pnlInferior);
+            Controls.Add(pnlSuperior);
+            Name = "FrmVentas";
+            Text = "Ventas";
+            Load += FrmVentas_Load;
 
-            this.Controls.Add(this.gridCarrito);
-            this.Controls.Add(this.pnlInferior);
-            this.Controls.Add(this.txtBuscar);
-
-            this.Load += new System.EventHandler(this.FrmVentas_Load);
-            this.txtBuscar.KeyDown += new KeyEventHandler(this.TxtBuscar_KeyDown);
-            this.btnCobrar.Click += new System.EventHandler(this.BtnCobrar_Click);
-
-            ((System.ComponentModel.ISupportInitialize)(this.gridCarrito)).EndInit();
-            this.pnlInferior.ResumeLayout(false);
-            this.pnlInferior.PerformLayout();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            pnlSuperior.ResumeLayout(false);
+            pnlSuperior.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)gridCarrito).EndInit();
+            pnlInferior.ResumeLayout(false);
+            pnlInferior.PerformLayout();
+            ResumeLayout(false);
         }
     }
 }

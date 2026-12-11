@@ -51,18 +51,27 @@ namespace Datos.Sqlite
                 );
 
                 CREATE TABLE IF NOT EXISTS Ventas (
-                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    VentaGuid TEXT NOT NULL UNIQUE,
-                    ZapatoId INTEGER NOT NULL,
-                    CodigoReferencia TEXT NOT NULL,
-                    TallaVendida TEXT NOT NULL,
-                    CantidadPares INTEGER NOT NULL,
-                    PrecioCompraUnitario TEXT NOT NULL,
-                    PrecioVentaUnitario TEXT NOT NULL,
-                    TotalVenta TEXT NOT NULL,
-                    GananciaTotal TEXT NOT NULL,
-                    FechaHora TEXT NOT NULL,
-                    SyncEstado INTEGER NOT NULL DEFAULT 0
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                VentaGuid TEXT NOT NULL UNIQUE,
+                CantidadTotalPares INTEGER NOT NULL,
+                TotalVenta TEXT NOT NULL,
+                GananciaTotal TEXT NOT NULL,
+                FechaHora TEXT NOT NULL,
+                SyncEstado INTEGER NOT NULL DEFAULT 0
+                );
+
+                CREATE TABLE IF NOT EXISTS VentaDetalles (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                VentaId INTEGER NOT NULL,
+                ZapatoId INTEGER NOT NULL,
+                CodigoReferencia TEXT NOT NULL,
+                TallaVendida TEXT NOT NULL,
+                CantidadPares INTEGER NOT NULL,
+                PrecioCompraUnitario TEXT NOT NULL,
+                PrecioVentaUnitario TEXT NOT NULL,
+                Subtotal TEXT NOT NULL,
+                Ganancia TEXT NOT NULL,
+                FOREIGN KEY (VentaId) REFERENCES Ventas(Id) ON DELETE CASCADE
                 );
 
                 CREATE TABLE IF NOT EXISTS MovimientosStock (

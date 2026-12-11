@@ -19,6 +19,7 @@
         private Button btnGuardar;
         private Button btnLimpiar;
         private Button btnBuscar;
+        private Button btnBorrar;
         private DataGridView gridInventario;
 
         protected override void Dispose(bool disposing)
@@ -46,6 +47,7 @@
             this.btnGuardar = new Button();
             this.btnLimpiar = new Button();
             this.btnBuscar = new Button();
+            this.btnBorrar = new Button();
             this.gridInventario = new DataGridView();
 
             this.pnlFormulario.SuspendLayout();
@@ -83,15 +85,22 @@
             this.btnGuardar.Text = "Guardar";
             this.btnGuardar.UseVisualStyleBackColor = false;
 
-            this.btnLimpiar.Location = new System.Drawing.Point(590, 46);
+            this.btnLimpiar.Location = new System.Drawing.Point(725, 10);
             this.btnLimpiar.Size = new System.Drawing.Size(115, 26);
             this.btnLimpiar.Text = "Limpiar";
             this.btnLimpiar.UseVisualStyleBackColor = true;
 
-            this.btnBuscar.Location = new System.Drawing.Point(590, 78);
+            this.btnBuscar.Location = new System.Drawing.Point(590, 46);
             this.btnBuscar.Size = new System.Drawing.Size(115, 28);
             this.btnBuscar.Text = "Buscar";
             this.btnBuscar.UseVisualStyleBackColor = true;
+
+            this.btnBorrar.Location = new System.Drawing.Point(725, 46);
+            this.btnBorrar.Size = new System.Drawing.Size(115, 26);
+            this.btnBorrar.Text = "Borrar";
+            this.btnBorrar.UseVisualStyleBackColor = true;
+            this.btnBorrar.BackColor = System.Drawing.Color.FromArgb(220, 53, 69);
+            this.btnBorrar.FlatStyle = FlatStyle.Flat;
 
             this.pnlFormulario.Controls.Add(this.txtCodigoMarca);
             this.pnlFormulario.Controls.Add(this.txtCodigoBarras);
@@ -106,6 +115,7 @@
             this.pnlFormulario.Controls.Add(this.btnGuardar);
             this.pnlFormulario.Controls.Add(this.btnLimpiar);
             this.pnlFormulario.Controls.Add(this.btnBuscar);
+            this.pnlFormulario.Controls.Add(this.btnBorrar);
 
             // gridInventario
             this.gridInventario.AllowUserToAddRows = false;
@@ -129,6 +139,7 @@
             this.btnGuardar.Click += new System.EventHandler(this.BtnGuardar_Click);
             this.btnLimpiar.Click += new System.EventHandler(this.BtnLimpiar_Click);
             this.btnBuscar.Click += new System.EventHandler(this.BtnBuscar_Click);
+            this.btnBorrar.Click += new System.EventHandler(this.BtnBorrar_Click);
             this.gridInventario.CellDoubleClick += new DataGridViewCellEventHandler(this.GridInventario_CellDoubleClick);
 
             ((System.ComponentModel.ISupportInitialize)(this.nudStock)).EndInit();

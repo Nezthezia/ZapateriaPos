@@ -18,6 +18,14 @@ namespace Modulos.Inventario
             _repositorioZapatoSqlite = repositorioZapatoSqlite;
         }
 
+        public void BorrarZapato(int zapatoId)
+        {
+            if (zapatoId <= 0)
+            {
+                throw new ArgumentException("El ID del zapato no es válido.");
+            }
+            _repositorioZapatoSqlite.BorrarZapatoPorId(zapatoId);
+        }
         public void RegistrarMovimientoStock(MovimientoStock movimiento)
         {
             int stockZapato = _repositorioZapatoSqlite.ObtenerStockActual(movimiento.ZapatoId);

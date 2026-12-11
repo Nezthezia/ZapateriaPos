@@ -39,7 +39,7 @@ namespace UI
 
             //Aqui crear otros formularios que se necesiten y pasarlos al FrmPrincipal para que los muestre en el panel central
             BarraEstadoInferior barraEstadoInferior = new(localCacheService);
-            FrmVentas frmVentas = new(servicioVentas);
+            FrmVentas frmVentas = new(servicioVentas, servicioCatalogo);
             FrmInventario frmInventario = new(servicioInventario, servicioCatalogo);
             FrmMovimientosStock frmMovimientosStock = new();
             FrmReportesExcel frmReportesExcel = new();

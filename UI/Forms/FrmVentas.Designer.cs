@@ -13,6 +13,7 @@ namespace UI
         private TextBox txtCodigoMarca;
         private TextBox txtMarca;
         private Button btnBuscar;
+        private Button btnBorrarFila;
         private Button btnAlternarVista;
         private Label lblSeleccionado;
 
@@ -38,6 +39,7 @@ namespace UI
             txtCodigoMarca = new TextBox();
             txtMarca = new TextBox();
             btnBuscar = new Button();
+            btnBorrarFila = new Button();
             btnAlternarVista = new Button();
             lblSeleccionado = new Label();
 
@@ -60,6 +62,7 @@ namespace UI
             pnlSuperior.Controls.Add(txtCodigoMarca);
             pnlSuperior.Controls.Add(txtMarca);
             pnlSuperior.Controls.Add(btnBuscar);
+            pnlSuperior.Controls.Add(btnBorrarFila);
             pnlSuperior.Controls.Add(btnAlternarVista);
             pnlSuperior.Controls.Add(lblSeleccionado);
             pnlSuperior.Dock = DockStyle.Top;
@@ -111,6 +114,20 @@ namespace UI
             btnBuscar.Text = "Buscar";
             btnBuscar.UseVisualStyleBackColor = false;
             btnBuscar.Click += BtnBuscar_Click;
+
+            // 
+            // btnBorrarFila
+            // 
+            btnBorrarFila.BackColor = Color.FromArgb(220, 0, 0);
+            btnBorrarFila.FlatStyle = FlatStyle.Flat;
+            btnBorrarFila.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnBorrarFila.Location = new Point(646, 47);
+            btnBorrarFila.Name = "btnBorrarFila";
+            btnBorrarFila.Size = new Size(115, 27);
+            btnBorrarFila.TabIndex = 5;
+            btnBorrarFila.Text = "Borrar Fila";
+            btnBorrarFila.UseVisualStyleBackColor = false;
+            btnBorrarFila.Click += BtnBorrarFila_Click;
 
             // 
             // btnAlternarVista

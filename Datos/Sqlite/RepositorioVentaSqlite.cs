@@ -28,14 +28,17 @@ namespace Datos.Sqlite
                 {
                     cmdVenta.Transaction = tx;
                     cmdVenta.CommandText = @"
-                        INSERT INTO Ventas
-                            (VentaGuid, CantidadTotalPares, TotalVenta, GananciaTotal, FechaHora, SyncEstado)
-                        VALUES
-                            (@Guid, @CantidadTotalPares, @TotalVenta, @GananciaTotal, @FechaHora, @SyncEstado);
-                        SELECT last_insert_rowid();";
+                INSERT INTO Ventas
+                    (VentaGuid, CantidadTotalPares, PagoCliente, CambioCliente, MetodoPago, TotalVenta, GananciaTotal, FechaHora, SyncEstado)
+                VALUES
+                    (@Guid, @CantidadTotalPares, @PagoCliente, @CambioCliente, @MetodoPago, @TotalVenta, @GananciaTotal, @FechaHora, @SyncEstado);
+                SELECT last_insert_rowid();";
 
                     cmdVenta.Parameters.AddWithValue("@Guid", venta.VentaGuid.ToString());
                     cmdVenta.Parameters.AddWithValue("@CantidadTotalPares", venta.CantidadTotalPares);
+                    cmdVenta.Parameters.AddWithValue("@PagoCliente", venta.PagoCliente.ToString(CultureInfo.InvariantCulture));
+                    cmdVenta.Parameters.AddWithValue("@CambioCliente", venta.CambioCliente.ToString(CultureInfo.InvariantCulture));
+                    cmdVenta.Parameters.AddWithValue("@MetodoPago", (int)venta.MetodoPago);
                     cmdVenta.Parameters.AddWithValue("@TotalVenta", venta.TotalVenta.ToString(CultureInfo.InvariantCulture));
                     cmdVenta.Parameters.AddWithValue("@GananciaTotal", venta.GananciaTotal.ToString(CultureInfo.InvariantCulture));
                     cmdVenta.Parameters.AddWithValue("@FechaHora", venta.FechaHora.ToString("o", CultureInfo.InvariantCulture));
@@ -50,12 +53,12 @@ namespace Datos.Sqlite
                     using var cmdDet = conn.CreateCommand();
                     cmdDet.Transaction = tx;
                     cmdDet.CommandText = @"
-                        INSERT INTO VentaDetalles
-                            (VentaId, ZapatoId, CodigoReferencia, TallaVendida, CantidadPares,
-                             PrecioCompraUnitario, PrecioVentaUnitario, Subtotal, Ganancia)
-                        VALUES
-                            (@VentaId, @ZapatoId, @CodigoReferencia, @TallaVendida, @CantidadPares,
-                             @PrecioCompraUnitario, @PrecioVentaUnitario, @Subtotal, @Ganancia);";
+                INSERT INTO VentaDetalles
+                    (VentaId, ZapatoId, CodigoReferencia, TallaVendida, CantidadPares,
+                     PrecioCompraUnitario, PrecioVentaUnitario, Subtotal, Ganancia)
+                VALUES
+                    (@VentaId, @ZapatoId, @CodigoReferencia, @TallaVendida, @CantidadPares,
+                     @PrecioCompraUnitario, @PrecioVentaUnitario, @Subtotal, @Ganancia);";
 
                     cmdDet.Parameters.AddWithValue("@VentaId", ventaId);
                     cmdDet.Parameters.AddWithValue("@ZapatoId", detalle.ZapatoId);
@@ -85,7 +88,7 @@ namespace Datos.Sqlite
             using var conn = _conexion.CrearConexionAbierta();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
-                SELECT Id, VentaGuid, CantidadTotalPares, TotalVenta, GananciaTotal, FechaHora, SyncEstado
+                SELECT Id, VentaGuid, CantidadTotalPares, PagoCliente, CambioCliente, MetodoPago, TotalVenta, GananciaTotal, FechaHora, SyncEstado
                 FROM Ventas
                 WHERE DATE(FechaHora) = DATE(@Fecha)
                 ORDER BY FechaHora DESC";
@@ -111,7 +114,7 @@ namespace Datos.Sqlite
             using var conn = _conexion.CrearConexionAbierta();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
-                SELECT Id, VentaGuid, CantidadTotalPares, TotalVenta, GananciaTotal, FechaHora, SyncEstado
+                SELECT Id, VentaGuid, CantidadTotalPares, PagoCliente, CambioCliente, MetodoPago, TotalVenta, GananciaTotal, FechaHora, SyncEstado
                 FROM Ventas
                 WHERE DATE(FechaHora) >= DATE(@Inicio) AND DATE(FechaHora) <= DATE(@Fin)
                 ORDER BY FechaHora ASC";
@@ -138,7 +141,7 @@ namespace Datos.Sqlite
             using var conn = _conexion.CrearConexionAbierta();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
-                SELECT Id, VentaGuid, CantidadTotalPares, TotalVenta, GananciaTotal, FechaHora, SyncEstado
+                SELECT Id, VentaGuid, CantidadTotalPares, PagoCliente, CambioCliente, MetodoPago, TotalVenta, GananciaTotal, FechaHora, SyncEstado
                 FROM Ventas
                 WHERE SyncEstado = @Pendiente
                 ORDER BY FechaHora ASC";
@@ -208,7 +211,7 @@ namespace Datos.Sqlite
             using var conn = _conexion.CrearConexionAbierta();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
-                SELECT Id, VentaGuid, CantidadTotalPares, TotalVenta, GananciaTotal, FechaHora, SyncEstado
+                SELECT Id, VentaGuid, CantidadTotalPares, PagoCliente, CambioCliente, MetodoPago, TotalVenta, GananciaTotal, FechaHora, SyncEstado
                 FROM Ventas
                 WHERE VentaGuid = @VentaGuid";
             cmd.Parameters.AddWithValue("@VentaGuid", ventaGuid.ToString());
@@ -228,11 +231,15 @@ namespace Datos.Sqlite
                 Id = reader.GetInt32(0),
                 VentaGuid = Guid.Parse(reader.GetString(1)),
                 CantidadTotalPares = reader.GetInt32(2),
-                TotalVenta = decimal.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
-                GananciaTotal = decimal.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
-                FechaHora = DateTime.Parse(reader.GetString(5), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-                SyncEstado = (SyncEstado)reader.GetInt32(6)
+                PagoCliente = decimal.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
+                CambioCliente = decimal.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
+                MetodoPago = (MetodoPago)reader.GetInt32(5),
+                TotalVenta = decimal.Parse(reader.GetString(6), CultureInfo.InvariantCulture),
+                GananciaTotal = decimal.Parse(reader.GetString(7), CultureInfo.InvariantCulture),
+                FechaHora = DateTime.Parse(reader.GetString(8), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+                SyncEstado = (SyncEstado)reader.GetInt32(9)
             };
         }
+    
     }
 }

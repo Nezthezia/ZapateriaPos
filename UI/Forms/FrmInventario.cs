@@ -19,7 +19,16 @@ namespace UI
         {
             _servicioInventario = servicioInventario;
             _servicioCatalogo = servicioCatalogo;
+            this.VisibleChanged += FrmInventario_VisibleChanged;
             InitializeComponent();
+        }
+        
+        private void FrmInventario_VisibleChanged(object? sender, EventArgs e)
+        {
+            if (this.Visible)
+            {
+                CargarInventario();
+            }
         }
 
         private void FrmInventario_Load(object? sender, EventArgs e)

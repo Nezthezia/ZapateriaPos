@@ -51,13 +51,16 @@ namespace Datos.Sqlite
                 );
 
                 CREATE TABLE IF NOT EXISTS Ventas (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                VentaGuid TEXT NOT NULL UNIQUE,
-                CantidadTotalPares INTEGER NOT NULL,
-                TotalVenta TEXT NOT NULL,
-                GananciaTotal TEXT NOT NULL,
-                FechaHora TEXT NOT NULL,
-                SyncEstado INTEGER NOT NULL DEFAULT 0
+                   Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   VentaGuid TEXT NOT NULL UNIQUE,
+                   CantidadTotalPares INTEGER NOT NULL,
+                   PagoCliente TEXT NOT NULL DEFAULT '0',
+                   CambioCliente TEXT NOT NULL DEFAULT '0',
+                   MetodoPago INTEGER NOT NULL DEFAULT 1,
+                   TotalVenta TEXT NOT NULL,
+                   GananciaTotal TEXT NOT NULL,
+                   FechaHora TEXT NOT NULL,
+                   SyncEstado INTEGER NOT NULL DEFAULT 0
                 );
 
                 CREATE TABLE IF NOT EXISTS VentaDetalles (

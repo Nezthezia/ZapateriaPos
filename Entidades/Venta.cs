@@ -11,7 +11,7 @@ namespace Entidades
         public decimal CambioCliente { get; set; }
         public decimal TotalVenta { get; set; }
         public decimal GananciaTotal { get; set; }
-       public MetodoPago MetodoPago { get; set; } = MetodoPago.Efectivo;
+        public MetodoPago MetodoPago { get; set; } = MetodoPago.Efectivo;
         public DateTime FechaHora { get; set; } = DateTime.Now;
         public SyncEstado SyncEstado { get; set; } = SyncEstado.Pendiente;
 

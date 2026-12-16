@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Datos.Sqlite;
 using Entidades;
+using SQLitePCL;
 
 namespace Modulos.Catalogo
 {
@@ -22,48 +23,36 @@ namespace Modulos.Catalogo
 
         public List<Zapato> ObtenerZapatosPorMarca(string marca)
         {
-            _ = marca.Trim();
-            _ = marca.ToLower();
+            if (string.IsNullOrWhiteSpace(marca))
+            {
+                throw new ArgumentException("La marca no puede estar vacía.");
+            }
+
+            marca = marca.Trim().ToUpperInvariant();
             return _repositorioZapatoSqlite.ObtenerZapatosPorMarca(marca);
         }
 
         public List<Zapato> ObtenerZapatosPorCodigoMarca(string codigoMarca)
         {
-            if (string.IsNullOrEmpty(codigoMarca))
+            if (string.IsNullOrWhiteSpace(codigoMarca))
             {
                 throw new ArgumentException("El código de marca no puede estar vacío.");
             }
-            _ = codigoMarca.Trim();
-            for (int i = 0; i < codigoMarca.Length; i++)
-            {
-                if (!char.IsDigit(codigoMarca[i]))
-                {
-                    throw new ArgumentException("El código de marca debe contener solo dígitos.");
-                }
-            }
+
+            codigoMarca = codigoMarca.Trim().ToUpperInvariant();
+            ValidarFormatoCodigoMarca(codigoMarca);
             return _repositorioZapatoSqlite.ObtenerZapatosPorCodigoMarca(codigoMarca);
         }
 
         public Zapato? ObtenerZapatosPorCodigoBarras(string codigoBarras)
         {
-            if (string.IsNullOrEmpty(codigoBarras))
+            if (string.IsNullOrWhiteSpace(codigoBarras))
             {
                 throw new ArgumentException("El código de barras no puede estar vacío.");
             }
-            _ = codigoBarras.Trim();
 
-            if (codigoBarras.Length != 12 && codigoBarras.Length != 13)
-            {
-                throw new ArgumentException("El código de barras debe tener 12 o 13 dígitos.");
-            }
-
-            for (int i = 0; i < codigoBarras.Length; i++)
-            {
-                if (!char.IsDigit(codigoBarras[i]))
-                {
-                    throw new ArgumentException("El código de barras debe contener solo dígitos.");
-                }
-            }
+            codigoBarras = codigoBarras.Trim();
+            ValidarFormatoCodigoBarras(codigoBarras);
             return _repositorioZapatoSqlite.ObtenerZapatoPorCodigoBarras(codigoBarras);
         }
         
@@ -86,18 +75,13 @@ namespace Modulos.Catalogo
 
         public List<Zapato> BuscarZapatosPorTalla(string talla, SistemaTalla sistema = SistemaTalla.MX)
         {
-            if(string.IsNullOrEmpty(talla))
+            if (string.IsNullOrWhiteSpace(talla))
             {
                 throw new ArgumentException("La talla no puede estar vacía.");
             }
-            _ = talla.Trim();
-            for (int i = 0; i < talla.Length; i++)
-            {
-                if (!char.IsDigit(talla[i]) && talla[i] != '.')
-                {
-                    throw new ArgumentException("La talla debe contener solo dígitos o un punto decimal.");
-                }
-            }
+
+            talla = talla.Trim();
+            ValidarFormatoTalla(talla, nameof(talla));
             return _repositorioZapatoSqlite.BuscarZapatosPorTalla(talla, sistema);
         }
 
@@ -113,15 +97,21 @@ namespace Modulos.Catalogo
                 throw new ArgumentNullException(nameof(zapato), "El zapato no puede ser nulo.");
             }
             
+            zapato.CodigoBarras = (zapato.CodigoBarras ?? string.Empty).Trim();
+            zapato.CodigoMarca = (zapato.CodigoMarca ?? string.Empty).Trim().ToUpperInvariant();
+            zapato.Marca = (zapato.Marca ?? string.Empty).Trim().ToUpperInvariant();
+            zapato.TallaMx = (zapato.TallaMx ?? string.Empty).Trim();
+            zapato.TallaEu = (zapato.TallaEu ?? string.Empty).Trim();
+            zapato.TallaUe = (zapato.TallaUe ?? string.Empty).Trim();
+
             ValidarCodigoBarras(zapato.CodigoBarras);
-            
             ValidarCodigoMarca(zapato.CodigoMarca);
 
-            if (string.IsNullOrEmpty(zapato.Marca))
+            if (string.IsNullOrWhiteSpace(zapato.Marca))
             {
                 throw new ArgumentException("La marca no puede estar vacía.");
             }
-            if (string.IsNullOrEmpty(zapato.Color))
+            if (string.IsNullOrWhiteSpace(zapato.Color))
             {
                 throw new ArgumentException("El color no puede estar vacío.");
             }
@@ -144,77 +134,86 @@ namespace Modulos.Catalogo
 
         private void ValidarCodigoBarras(string codigoBarras)
         {
-            if (string.IsNullOrEmpty(codigoBarras))
+            if (string.IsNullOrWhiteSpace(codigoBarras))
             {
                 throw new ArgumentException("El código de barras no puede estar vacío.");
             }
-            _ = codigoBarras.Trim();
+
+            ValidarFormatoCodigoBarras(codigoBarras);
+        }
+
+        private static void ValidarFormatoCodigoBarras(string codigoBarras)
+        {
             if (codigoBarras.Length != 12 && codigoBarras.Length != 13)
             {
                 throw new ArgumentException("El código de barras debe tener 12 o 13 dígitos.");
             }
+
             for (int i = 0; i < codigoBarras.Length; i++)
             {
-                if (!char.IsDigit(codigoBarras[i]))
+                if (codigoBarras[i] < '0' || codigoBarras[i] > '9')
                 {
-                    throw new ArgumentException("El código de barras debe contener solo dígitos.");
+                    throw new ArgumentException("El código de barras debe contener solo dígitos del 0 al 9.");
                 }
             }
         }
 
-        private void ValidarCodigoMarca(string codigoMarca)
+        private static void ValidarCodigoMarca(string codigoMarca)
         {
-            if (string.IsNullOrEmpty(codigoMarca))
+            if (string.IsNullOrWhiteSpace(codigoMarca))
             {
                 throw new ArgumentException("El código de marca no puede estar vacío.");
             }
-            _ = codigoMarca.Trim();
-            for (int i = 0; i < codigoMarca.Length; i++)
+
+            ValidarFormatoCodigoMarca(codigoMarca);
+        }
+
+        private static void ValidarFormatoCodigoMarca(string codigoMarca)
+        {
+            foreach (char caracter in codigoMarca)
             {
-                if (!char.IsDigit(codigoMarca[i]))
+                bool esMayuscula = caracter >= 'A' && caracter <= 'Z';
+                bool esDigito = caracter >= '0' && caracter <= '9';
+                if (!esMayuscula && !esDigito && caracter != '-' && caracter != '/')
                 {
-                    throw new ArgumentException("El código de marca debe contener solo dígitos.");
+                    throw new ArgumentException("El código de marca solo puede contener letras A-Z, números 0-9, guion (-) y diagonal (/).");
                 }
             }
         }
 
-        private void ValidarTallas(string tallaMx, string tallaEu, string tallaUe)
+        private static void ValidarTallas(string tallaMx, string tallaEu, string tallaUe)
         {
-            if (string.IsNullOrEmpty(tallaMx))
+            ValidarFormatoTalla(tallaMx, "talla MX");
+            ValidarFormatoTalla(tallaEu, "talla EU");
+            ValidarFormatoTalla(tallaUe, "talla UE");
+        }
+
+        private static void ValidarFormatoTalla(string talla, string nombreTalla)
+        {
+            if (string.IsNullOrWhiteSpace(talla))
             {
-                throw new ArgumentException("La talla MX no puede estar vacía.");
-            }
-            if (string.IsNullOrEmpty(tallaEu))
-            {
-                throw new ArgumentException("La talla EU no puede estar vacía.");
-            }
-            if (string.IsNullOrEmpty(tallaUe))
-            {
-                throw new ArgumentException("La talla UE no puede estar vacía.");
+                throw new ArgumentException($"La {nombreTalla} no puede estar vacía.");
             }
 
-            for(int i = 0; i < tallaMx.Length; i++)
+            int separadores = 0;
+            for (int i = 0; i < talla.Length; i++)
             {
-                if (!char.IsDigit(tallaMx[i]) && tallaMx[i] != '.')
+                char caracter = talla[i];
+                if (caracter >= '0' && caracter <= '9')
                 {
-                    throw new ArgumentException("La talla MX debe contener solo dígitos o un punto decimal.");
+                    continue;
                 }
-            }
 
-            for(int i = 0; i < tallaEu.Length; i++)
-            {
-                if (!char.IsDigit(tallaEu[i]) && tallaEu[i] != '.')
+                if (caracter == '.' || caracter == '-')
                 {
-                    throw new ArgumentException("La talla EU debe contener solo dígitos o un punto decimal.");
+                    separadores++;
+                    if (separadores == 1 && i > 0 && i < talla.Length - 1)
+                    {
+                        continue;
+                    }
                 }
-            }
 
-            for(int i = 0; i < tallaUe.Length; i++)
-            {
-                if (!char.IsDigit(tallaUe[i]) && tallaUe[i] != '.')
-                {
-                    throw new ArgumentException("La talla UE debe contener solo dígitos o un punto decimal.");
-                }
+                throw new ArgumentException($"La {nombreTalla} solo puede contener dígitos del 0 al 9 y un punto (.) o guion (-) entre dígitos.");
             }
         }
 

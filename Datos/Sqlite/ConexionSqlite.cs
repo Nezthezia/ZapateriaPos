@@ -81,7 +81,7 @@ namespace Datos.Sqlite
                     Id INTEGER PRIMARY KEY AUTOINCREMENT,
                     MovimientoGuid TEXT NOT NULL UNIQUE,
                     ZapatoId INTEGER NOT NULL,
-                    TipoMovimiento TEXT NOT NULL,
+                    TipoMovimiento INTEGER NOT NULL,
                     Cantidad INTEGER NOT NULL,
                     Motivo TEXT NOT NULL,
                     FechaHora TEXT NOT NULL,

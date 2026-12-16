@@ -72,7 +72,7 @@ namespace Datos.Sqlite
                 SELECT Id, ZapatoGuid, CodigoMarca, CodigoBarras, Marca, Color,
                        TallaMx, TallaEu, TallaUe, PrecioCompra, PrecioVenta, Stock, SyncEstado
                 FROM Zapatos
-                WHERE Marca = @Marca
+                WHERE UPPER(TRIM(Marca)) = @Marca
                 ORDER BY CodigoMarca";
             cmd.Parameters.AddWithValue("@Marca", marca);
             using var reader = cmd.ExecuteReader();
@@ -107,7 +107,7 @@ namespace Datos.Sqlite
                 SELECT Id, ZapatoGuid, CodigoMarca, CodigoBarras, Marca, Color,
                        TallaMx, TallaEu, TallaUe, PrecioCompra, PrecioVenta, Stock, SyncEstado
                 FROM Zapatos
-                WHERE CodigoMarca = @CodigoMarca";
+                WHERE UPPER(TRIM(CodigoMarca)) = @CodigoMarca";
             cmd.Parameters.AddWithValue("@CodigoMarca", codigoMarca);
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -140,7 +140,7 @@ namespace Datos.Sqlite
                 SELECT Id, ZapatoGuid, CodigoMarca, CodigoBarras, Marca, Color,
                        TallaMx, TallaEu, TallaUe, PrecioCompra, PrecioVenta, Stock, SyncEstado
                 FROM Zapatos
-                WHERE CodigoBarras = @CodigoBarras";
+                WHERE TRIM(CodigoBarras) = @CodigoBarras";
             cmd.Parameters.AddWithValue("@CodigoBarras", codigoBarras);
             using var reader = cmd.ExecuteReader();
             if (reader.Read())

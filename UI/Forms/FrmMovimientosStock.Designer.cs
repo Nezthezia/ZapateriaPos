@@ -15,6 +15,12 @@
         private TextBox txtBuscarMovimiento;
         private ComboBox cmbFiltroTipo;
         private DataGridView gridMovimientos;
+        private ComboBox cmbCriterioBusqueda;
+        private Button btnBuscarMovimiento;
+        private Panel pnlPaginacion;
+        private Button btnPaginaAnterior;
+        private Button btnPaginaSiguiente;
+        private TextBox txtPagina;
 
         protected override void Dispose(bool disposing)
         {
@@ -38,7 +44,15 @@
             this.txtBuscarMovimiento = new TextBox();
             this.cmbFiltroTipo = new ComboBox();
             this.gridMovimientos = new DataGridView();
+            this.cmbCriterioBusqueda = new ComboBox();
+            this.btnBuscarMovimiento = new Button();
 
+            this.pnlPaginacion = new Panel();
+            this.btnPaginaAnterior = new Button();
+            this.btnPaginaSiguiente = new Button();
+            this.txtPagina = new TextBox();
+
+            this.pnlPaginacion.SuspendLayout();
             this.pnlRegistro.SuspendLayout();
             this.pnlFiltros.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidad)).BeginInit();
@@ -52,7 +66,7 @@
             this.pnlRegistro.Padding = new Padding(10);
 
             this.txtCodigoZapato.Location = new System.Drawing.Point(10, 18);
-            this.txtCodigoZapato.PlaceholderText = "Código marca o barras";
+            this.txtCodigoZapato.PlaceholderText = "Código de barras";
             this.txtCodigoZapato.Size = new System.Drawing.Size(165, 23);
 
             this.cmbTipoMovimiento.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -97,7 +111,8 @@
             this.cmbFiltroTipo.SelectedIndex = 0;
             this.cmbFiltroTipo.Width = 130;
 
-            this.txtBuscarMovimiento.Dock = DockStyle.Fill;
+            this.txtBuscarMovimiento.Dock = DockStyle.Top;
+            this.txtBuscarMovimiento.Size = new System.Drawing.Size(300, 32);
             this.txtBuscarMovimiento.PlaceholderText = "Filtrar movimientos por código, marca, talla o nota...";
 
             this.pnlFiltros.Controls.Add(this.txtBuscarMovimiento);
@@ -118,14 +133,85 @@
             this.Name = "FrmMovimientosStock";
             this.Text = "Movimientos de Stock";
 
+            //btnBuscarMovimiento
+            this.btnBuscarMovimiento.BackColor = System.Drawing.Color.FromArgb(0, 122, 204);
+            this.btnBuscarMovimiento.Dock = DockStyle.Right;
+            this.btnBuscarMovimiento.FlatStyle = FlatStyle.Flat;
+            this.btnBuscarMovimiento.ForeColor = System.Drawing.Color.White;
+            this.btnBuscarMovimiento.Text = "Buscar";
+            this.btnBuscarMovimiento.UseVisualStyleBackColor = false;
+            this.btnBuscarMovimiento.Width = 95;
+
+            //cmbCriterioBusqueda
+            this.cmbCriterioBusqueda.Dock = DockStyle.Right;
+            this.cmbCriterioBusqueda.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.cmbCriterioBusqueda.Items.AddRange(new object[]
+            {
+            "ID Movimiento",
+            "Marca",
+            "Talla",
+            "Código de barras",
+            "Código del calzado",
+            "ID del zapato"
+            });
+            this.cmbCriterioBusqueda.SelectedIndex = 0;
+            this.cmbCriterioBusqueda.Width = 155;
+
+            this.txtBuscarMovimiento.Dock = DockStyle.Fill;
+            this.txtBuscarMovimiento.PlaceholderText = "Escribe el valor a buscar...";
+
+            // pnlPaginacion
+            this.pnlPaginacion.BackColor = System.Drawing.Color.FromArgb(235, 238, 242);
+            this.pnlPaginacion.Dock = DockStyle.Bottom;
+            this.pnlPaginacion.Height = 40;
+            this.pnlPaginacion.Padding = new Padding(10, 6, 10, 6);
+
+            // btnPaginaAnterior
+            this.btnPaginaAnterior.Dock = DockStyle.Left;
+            this.btnPaginaAnterior.Size = new System.Drawing.Size(110, 28);
+            this.btnPaginaAnterior.Text = "Anterior";
+            this.btnPaginaAnterior.UseVisualStyleBackColor = true;
+
+            // btnPaginaSiguiente
+            this.btnPaginaSiguiente.Dock = DockStyle.Left;
+            this.btnPaginaSiguiente.Size = new System.Drawing.Size(110, 28);
+            this.btnPaginaSiguiente.Text = "Siguiente";
+            this.btnPaginaSiguiente.UseVisualStyleBackColor = true;
+
+            // txtPagina
+            this.txtPagina.Dock = DockStyle.Left;
+            this.txtPagina.Size = new System.Drawing.Size(100, 28);
+            this.txtPagina.PlaceholderText = "0";
+            this.txtPagina.Enabled = false;
+            this.txtPagina.TextAlign = HorizontalAlignment.Center;
+            this.txtPagina.BackColor = Color.White;
+            this.txtPagina.ForeColor = Color.Black;
+            this.txtPagina.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+
+            this.pnlPaginacion.Controls.Add(this.txtPagina);
+            this.pnlPaginacion.Controls.Add(this.btnPaginaSiguiente);
+            this.pnlPaginacion.Controls.Add(this.btnPaginaAnterior);
+
             this.Controls.Add(this.gridMovimientos);
             this.Controls.Add(this.pnlFiltros);
             this.Controls.Add(this.pnlRegistro);
+            this.Controls.Add(this.gridMovimientos);
+            this.Controls.Add(this.pnlPaginacion);
+            this.Controls.Add(this.pnlFiltros);
+            this.Controls.Add(this.pnlRegistro);
+            this.pnlFiltros.Controls.Add(this.txtBuscarMovimiento);
+            this.pnlFiltros.Controls.Add(this.cmbCriterioBusqueda);
+            this.pnlFiltros.Controls.Add(this.btnBuscarMovimiento);
 
             this.Load += new System.EventHandler(this.FrmMovimientosStock_Load);
             this.btnRegistrarMovimiento.Click += new System.EventHandler(this.BtnRegistrarMovimiento_Click);
-            this.txtBuscarMovimiento.TextChanged += new System.EventHandler(this.Filtros_Changed);
+            //this.txtBuscarMovimiento.TextChanged += new System.EventHandler(this.Filtros_Changed);
             this.cmbFiltroTipo.SelectedIndexChanged += new System.EventHandler(this.Filtros_Changed);
+            this.btnBuscarMovimiento.Click += new System.EventHandler(this.BtnBuscarMovimiento_Click);
+            this.btnPaginaAnterior.Click += new System.EventHandler(this.BtnPaginaAnterior_Click);
+            this.btnPaginaSiguiente.Click += new System.EventHandler(this.BtnPaginaSiguiente_Click);
+
+            this.pnlPaginacion.ResumeLayout(false);
 
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidad)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridMovimientos)).EndInit();

@@ -41,7 +41,7 @@ namespace UI
             BarraEstadoInferior barraEstadoInferior = new(localCacheService);
             FrmVentas frmVentas = new(servicioVentas, servicioCatalogo);
             FrmInventario frmInventario = new(servicioInventario, servicioCatalogo);
-            FrmMovimientosStock frmMovimientosStock = new();
+            FrmMovimientosStock frmMovimientosStock = new(servicioInventario, servicioCatalogo);
             FrmReportesExcel frmReportesExcel = new();
             FrmLicenciaMultiTienda frmLicenciaMultiTienda = new(localCacheService, barraEstadoInferior);
             FrmPrincipal frmPrincipal = new(frmVentas, frmInventario, 

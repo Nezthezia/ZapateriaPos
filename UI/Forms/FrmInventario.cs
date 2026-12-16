@@ -223,7 +223,7 @@ namespace UI
             txtPrecioCompra.Text = zapato.PrecioCompra.ToString();
             txtPrecioVenta.Text = zapato.PrecioVenta.ToString();
             nudStock.Value = zapato.Stock;
-            nudStock.Value = zapato.Stock;
+            nudStock.Enabled = false;
             txtCodigoMarca.Focus();
 
             MessageBox.Show($"Modo edicion para zapato con código de barras: {zapato.CodigoBarras}", "Edición",
@@ -245,6 +245,7 @@ namespace UI
             txtPrecioCompra.Clear();
             txtPrecioVenta.Clear();
             nudStock.Value = 0;
+            nudStock.Enabled = true;
             txtCodigoMarca.Focus();
         }
     }

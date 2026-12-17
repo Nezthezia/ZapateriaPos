@@ -1,4 +1,6 @@
-﻿namespace UI
+﻿using Entidades;
+
+namespace UI
 {
     partial class FrmMovimientosStock
     {
@@ -84,6 +86,7 @@
             this.txtMotivo.Location = new System.Drawing.Point(389, 18);
             this.txtMotivo.PlaceholderText = "Motivo / Nota (ej. Resurtido proveedor, merma...)";
             this.txtMotivo.Size = new System.Drawing.Size(240, 23);
+            this.txtMotivo.MaxLength = 120;
 
             this.btnRegistrarMovimiento.BackColor = System.Drawing.Color.FromArgb(0, 122, 204);
             this.btnRegistrarMovimiento.FlatStyle = FlatStyle.Flat;
@@ -211,6 +214,7 @@
             this.btnPaginaAnterior.Click += new System.EventHandler(this.BtnPaginaAnterior_Click);
             this.btnPaginaSiguiente.Click += new System.EventHandler(this.BtnPaginaSiguiente_Click);
 
+            ConfigurarGridMovimientos();
             this.pnlPaginacion.ResumeLayout(false);
 
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidad)).EndInit();
@@ -220,6 +224,57 @@
             this.pnlFiltros.ResumeLayout(false);
             this.pnlFiltros.PerformLayout();
             this.ResumeLayout(false);
+        }
+
+        private void ConfigurarGridMovimientos()
+        {
+            gridMovimientos.AutoGenerateColumns = false;
+            gridMovimientos.Columns.Clear();
+            gridMovimientos.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            gridMovimientos.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCells;
+
+            gridMovimientos.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = nameof(MovimientoStock.Id),
+                HeaderText = "ID",
+                FillWeight = 55
+            });
+
+            gridMovimientos.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = nameof(MovimientoStock.ZapatoId),
+                HeaderText = "Zapato ID",
+                FillWeight = 75
+            });
+
+            gridMovimientos.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = nameof(MovimientoStock.TipoMovimiento),
+                HeaderText = "Tipo",
+                FillWeight = 85
+            });
+
+            gridMovimientos.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = nameof(MovimientoStock.Cantidad),
+                HeaderText = "Cantidad",
+                FillWeight = 75
+            });
+
+            gridMovimientos.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = nameof(MovimientoStock.Motivo),
+                HeaderText = "Motivo",
+                FillWeight = 240
+            });
+
+            gridMovimientos.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = nameof(MovimientoStock.FechaHora),
+                HeaderText = "Fecha y Hora",
+                FillWeight = 120,
+                DefaultCellStyle = { Format = "dd/MM/yyyy HH:mm" }
+            });
         }
     }
 }

@@ -10,8 +10,6 @@ namespace UI
 
         private Panel pnlSuperior;
         private TextBox txtCodigoBarras;
-        private TextBox txtCodigoMarca;
-        private TextBox txtMarca;
         private Button btnBuscar;
         private Button btnBorrarFila;
         private Button btnAlternarVista;
@@ -36,8 +34,6 @@ namespace UI
         {
             pnlSuperior = new Panel();
             txtCodigoBarras = new TextBox();
-            txtCodigoMarca = new TextBox();
-            txtMarca = new TextBox();
             btnBuscar = new Button();
             btnBorrarFila = new Button();
             btnAlternarVista = new Button();
@@ -59,8 +55,6 @@ namespace UI
             // 
             pnlSuperior.BackColor = Color.FromArgb(235, 238, 242);
             pnlSuperior.Controls.Add(txtCodigoBarras);
-            pnlSuperior.Controls.Add(txtCodigoMarca);
-            pnlSuperior.Controls.Add(txtMarca);
             pnlSuperior.Controls.Add(btnBuscar);
             pnlSuperior.Controls.Add(btnBorrarFila);
             pnlSuperior.Controls.Add(btnAlternarVista);
@@ -77,28 +71,9 @@ namespace UI
             txtCodigoBarras.Location = new Point(12, 10);
             txtCodigoBarras.Name = "txtCodigoBarras";
             txtCodigoBarras.PlaceholderText = "Código de barras...";
-            txtCodigoBarras.Size = new Size(210, 27);
+            txtCodigoBarras.Size = new Size(320, 27);
             txtCodigoBarras.TabIndex = 0;
-
-            // 
-            // txtCodigoMarca
-            // 
-            txtCodigoMarca.Font = new Font("Segoe UI", 10F);
-            txtCodigoMarca.Location = new Point(230, 10);
-            txtCodigoMarca.Name = "txtCodigoMarca";
-            txtCodigoMarca.PlaceholderText = "Código de marca...";
-            txtCodigoMarca.Size = new Size(190, 27);
-            txtCodigoMarca.TabIndex = 1;
-
-            // 
-            // txtMarca
-            // 
-            txtMarca.Font = new Font("Segoe UI", 10F);
-            txtMarca.Location = new Point(428, 10);
-            txtMarca.Name = "txtMarca";
-            txtMarca.PlaceholderText = "Marca...";
-            txtMarca.Size = new Size(210, 27);
-            txtMarca.TabIndex = 2;
+            txtCodigoBarras.KeyDown += TxtKeyEnterAction;
 
             // 
             // btnBuscar

@@ -94,17 +94,20 @@ namespace UI
         {
             string texto = txtBuscarMovimiento.Text.Trim();
             
-            if (string.IsNullOrEmpty(texto) || string.IsNullOrWhiteSpace(texto))
-            {
-                gridMovimientos.DataSource = _servicioInventario.ConsultarMovimientosPorPaginacion(pagina, tamPaginacion);
-                return;
-            }
 
             string tipoFiltro = cmbFiltroTipo.SelectedItem?.ToString() ?? "Todos";
             string filtroBusqueda = cmbCriterioBusqueda.SelectedItem?.ToString() ?? "ID Movimiento";
 
             var filtro = ToFiltroTipo(filtroBusqueda);
             var busqueda = Enum.Parse<TipoMovimiento>(tipoFiltro);
+
+            if (string.IsNullOrEmpty(texto) || string.IsNullOrWhiteSpace(texto))
+            {
+                gridMovimientos.DataSource = _servicioInventario.ConsultarMovimientosPorPaginacion(pagina,
+                    tamPaginacion, busqueda);
+                return;
+            }
+
             List<MovimientoStock> movimientos = new();
             List<Zapato> lista = new();
             

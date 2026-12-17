@@ -49,6 +49,9 @@ namespace Modulos.Inventario
                 throw new ArgumentException("El ID del zapato no es válido.");
             }
 
+            if (movimiento.Motivo.Length > 120)
+                movimiento.Motivo = movimiento.Motivo[..120];
+
             int stockZapato = _repositorioZapatoSqlite.ObtenerStockActual(movimiento.ZapatoId);
             int nuevoStock = movimiento.TipoMovimiento switch
             {

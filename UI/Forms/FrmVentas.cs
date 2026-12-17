@@ -1,4 +1,5 @@
-﻿using Entidades;
+﻿using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
+using Entidades;
 using Modulos.Catalogo;
 using Modulos.Ventas;
 using System;
@@ -25,6 +26,13 @@ namespace UI
             _servicioVentas = servicioVentas;
             _servicioCatalogo = servicioCatalogo;
             InitializeComponent();
+        }
+
+        private void TxtKeyEnterAction(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter) return;
+            e.SuppressKeyPress = true;
+            BtnBuscar_Click(sender, e);
         }
 
         private void BtnCobrar_Click(object? sender, EventArgs e)
@@ -108,8 +116,6 @@ namespace UI
         private void BtnBuscar_Click(object? sender, EventArgs e)
         {
             string barras = txtCodigoBarras.Text.Trim();
-            string codMarca = txtCodigoMarca.Text.Trim();
-            string marca = txtMarca.Text.Trim();
             string criterio;
 
             List<Zapato> coincidencias = new();
@@ -122,16 +128,6 @@ namespace UI
                     Zapato? zapato = _servicioCatalogo.ObtenerZapatosPorCodigoBarras(barras);
                     if (zapato != null)
                         coincidencias.Add(zapato);
-                }
-                else if (!string.IsNullOrWhiteSpace(codMarca))
-                {
-                    criterio = codMarca;
-                    coincidencias = _servicioCatalogo.ObtenerZapatosPorCodigoMarca(codMarca);
-                }
-                else if (!string.IsNullOrWhiteSpace(marca))
-                {
-                    criterio = marca;
-                    coincidencias = _servicioCatalogo.ObtenerZapatosPorMarca(marca);
                 }
                 else
                 {
@@ -341,8 +337,6 @@ namespace UI
         private void LimpiarCamposBusqueda()
         {
             txtCodigoBarras.Clear();
-            txtCodigoMarca.Clear();
-            txtMarca.Clear();
             txtCodigoBarras.Focus();
         }
     }

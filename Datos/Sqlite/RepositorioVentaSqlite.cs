@@ -8,6 +8,7 @@ namespace Datos.Sqlite
 {
     public class RepositorioVentaSqlite
     {
+        private const string FormatoFechaLocal = "yyyy-MM-ddTHH:mm:ss";
         private readonly ConexionSqlite _conexion;
 
         public RepositorioVentaSqlite(ConexionSqlite conexion)
@@ -22,6 +23,7 @@ namespace Datos.Sqlite
             try
             {
                 long ventaId;
+                DateTime fechaLocal = NormalizarFechaLocal(venta.FechaHora);
 
                 // 1. Insertar cabecera de venta
                 using (var cmdVenta = conn.CreateCommand())
@@ -41,7 +43,7 @@ namespace Datos.Sqlite
                     cmdVenta.Parameters.AddWithValue("@MetodoPago", (int)venta.MetodoPago);
                     cmdVenta.Parameters.AddWithValue("@TotalVenta", venta.TotalVenta.ToString(CultureInfo.InvariantCulture));
                     cmdVenta.Parameters.AddWithValue("@GananciaTotal", venta.GananciaTotal.ToString(CultureInfo.InvariantCulture));
-                    cmdVenta.Parameters.AddWithValue("@FechaHora", venta.FechaHora.ToString("o", CultureInfo.InvariantCulture));
+                    cmdVenta.Parameters.AddWithValue("@FechaHora", fechaLocal.ToString(FormatoFechaLocal, CultureInfo.InvariantCulture));
                     cmdVenta.Parameters.AddWithValue("@SyncEstado", (int)venta.SyncEstado);
 
                     ventaId = (long)(cmdVenta.ExecuteScalar() ?? 0L);
@@ -84,15 +86,20 @@ namespace Datos.Sqlite
 
         public List<Venta> ObtenerVentasPorDia(DateTime fecha)
         {
+            DateTime diaLocal = NormalizarFechaLocal(fecha).Date;
+            string inicioDia = diaLocal.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+            string inicioDiaSiguiente = diaLocal.AddDays(1).ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+
             var ventas = new List<Venta>();
             using var conn = _conexion.CrearConexionAbierta();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
                 SELECT Id, VentaGuid, CantidadTotalPares, PagoCliente, CambioCliente, MetodoPago, TotalVenta, GananciaTotal, FechaHora, SyncEstado
                 FROM Ventas
-                WHERE DATE(FechaHora) = DATE(@Fecha)
-                ORDER BY FechaHora DESC";
-            cmd.Parameters.AddWithValue("@Fecha", fecha.ToString("yyyy-MM-dd"));
+                WHERE FechaHora >= @Inicio AND FechaHora < @InicioDiaSiguiente
+                ORDER BY FechaHora DESC, Id DESC";
+            cmd.Parameters.AddWithValue("@Inicio", inicioDia);
+            cmd.Parameters.AddWithValue("@InicioDiaSiguiente", inicioDiaSiguiente);
 
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -110,16 +117,21 @@ namespace Datos.Sqlite
 
         public List<Venta> ObtenerVentasPorRango(DateTime inicio, DateTime fin)
         {
+            DateTime inicioLocal = NormalizarFechaLocal(inicio).Date;
+            DateTime finLocal = NormalizarFechaLocal(fin).Date;
+            string inicioStr = inicioLocal.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+            string inicioDiaSiguiente = finLocal.AddDays(1).ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+
             var ventas = new List<Venta>();
             using var conn = _conexion.CrearConexionAbierta();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
                 SELECT Id, VentaGuid, CantidadTotalPares, PagoCliente, CambioCliente, MetodoPago, TotalVenta, GananciaTotal, FechaHora, SyncEstado
                 FROM Ventas
-                WHERE DATE(FechaHora) >= DATE(@Inicio) AND DATE(FechaHora) <= DATE(@Fin)
-                ORDER BY FechaHora ASC";
-            cmd.Parameters.AddWithValue("@Inicio", inicio.ToString("yyyy-MM-dd"));
-            cmd.Parameters.AddWithValue("@Fin", fin.ToString("yyyy-MM-dd"));
+                WHERE FechaHora >= @Inicio AND FechaHora < @InicioDiaSiguiente
+                ORDER BY FechaHora ASC, Id ASC";
+            cmd.Parameters.AddWithValue("@Inicio", inicioStr);
+            cmd.Parameters.AddWithValue("@InicioDiaSiguiente", inicioDiaSiguiente);
 
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -144,7 +156,7 @@ namespace Datos.Sqlite
                 SELECT Id, VentaGuid, CantidadTotalPares, PagoCliente, CambioCliente, MetodoPago, TotalVenta, GananciaTotal, FechaHora, SyncEstado
                 FROM Ventas
                 WHERE SyncEstado = @Pendiente
-                ORDER BY FechaHora ASC";
+                ORDER BY FechaHora ASC, Id ASC";
             cmd.Parameters.AddWithValue("@Pendiente", (int)SyncEstado.Pendiente);
 
             using var reader = cmd.ExecuteReader();
@@ -196,10 +208,10 @@ namespace Datos.Sqlite
                     CodigoReferencia = reader.GetString(3),
                     TallaVendida = reader.GetString(4),
                     CantidadPares = reader.GetInt32(5),
-                    PrecioCompraUnitario = decimal.Parse(reader.GetString(6), CultureInfo.InvariantCulture),
-                    PrecioVentaUnitario = decimal.Parse(reader.GetString(7), CultureInfo.InvariantCulture),
-                    Subtotal = decimal.Parse(reader.GetString(8), CultureInfo.InvariantCulture),
-                    Ganancia = decimal.Parse(reader.GetString(9), CultureInfo.InvariantCulture)
+                    PrecioCompraUnitario = LeerDecimal(reader, 6),
+                    PrecioVentaUnitario = LeerDecimal(reader, 7),
+                    Subtotal = LeerDecimal(reader, 8),
+                    Ganancia = LeerDecimal(reader, 9)
                 });
             }
 
@@ -224,6 +236,7 @@ namespace Datos.Sqlite
             }
             return null;
         }
+
         private static Venta MapearVenta(SqliteDataReader reader)
         {
             return new Venta
@@ -231,15 +244,46 @@ namespace Datos.Sqlite
                 Id = reader.GetInt32(0),
                 VentaGuid = Guid.Parse(reader.GetString(1)),
                 CantidadTotalPares = reader.GetInt32(2),
-                PagoCliente = decimal.Parse(reader.GetString(3), CultureInfo.InvariantCulture),
-                CambioCliente = decimal.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
+                PagoCliente = LeerDecimal(reader, 3),
+                CambioCliente = LeerDecimal(reader, 4),
                 MetodoPago = (MetodoPago)reader.GetInt32(5),
-                TotalVenta = decimal.Parse(reader.GetString(6), CultureInfo.InvariantCulture),
-                GananciaTotal = decimal.Parse(reader.GetString(7), CultureInfo.InvariantCulture),
-                FechaHora = DateTime.Parse(reader.GetString(8), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+                TotalVenta = LeerDecimal(reader, 6),
+                GananciaTotal = LeerDecimal(reader, 7),
+                FechaHora = ParsearFechaLocal(reader.GetString(8)),
                 SyncEstado = (SyncEstado)reader.GetInt32(9)
             };
         }
-    
+
+        private static DateTime NormalizarFechaLocal(DateTime fecha)
+        {
+            if (fecha == default)
+                return DateTime.Now;
+
+            return fecha.Kind switch
+            {
+                DateTimeKind.Utc => fecha.ToLocalTime(),
+                DateTimeKind.Unspecified => DateTime.SpecifyKind(fecha, DateTimeKind.Local),
+                _ => fecha
+            };
+        }
+
+        private static DateTime ParsearFechaLocal(string valor)
+        {
+            if (DateTime.TryParse(valor, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime parsed))
+            {
+                return NormalizarFechaLocal(parsed);
+            }
+
+            return DateTime.Parse(valor, CultureInfo.InvariantCulture);
+        }
+
+        private static decimal LeerDecimal(SqliteDataReader reader, int ordinal)
+        {
+            if (reader.IsDBNull(ordinal))
+                return 0m;
+
+            string raw = Convert.ToString(reader.GetValue(ordinal), CultureInfo.InvariantCulture) ?? "0";
+            return decimal.Parse(raw, CultureInfo.InvariantCulture);
+        }
     }
 }

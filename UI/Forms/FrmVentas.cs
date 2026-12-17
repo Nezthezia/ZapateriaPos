@@ -66,7 +66,10 @@ namespace UI
 
                 using var frmPago = new FrmPago(venta.TotalVenta);
                 if (frmPago.ShowDialog(this) != DialogResult.OK)
+                {
+                    MessageBox.Show("Se cancelo la venta", "Informacion", MessageBoxButtons.OK);
                     return;
+                }
 
                 venta.PagoCliente = frmPago.PagoCliente;
                 venta.CambioCliente = frmPago.CambioCliente;
